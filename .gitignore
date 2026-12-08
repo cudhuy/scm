@@ -23,3 +23,11 @@ test/.vs
 
 # Qoder IDE local data (skills, cache, settings)
 .qoder/
+
+# Phase 1 evidence artifacts (scope lock package-search results, not source code)
+phase1-evidence/
+
+test-run-baseline.txt
+
+# Local Phase 10 dev targets and test authorization worksheet
+/.phase10-dev-input.local.md

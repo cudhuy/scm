@@ -1,0 +1,510 @@
+﻿# # --- [Frontend Environment Variables] ---
+# apiVersion: v1
+# kind: ConfigMap
+# metadata:
+#   name: frontend-env
+#   namespace: default
+# data:
+#   AUTH_SECRET: "9FQDoRe1C4VVLq+yhDqBOOTfStpVvQ9kP129JfBGvMs="
+#   AUTH_GOOGLE_ID: "1093783252959-o1oi4n33dvdal9p9ls6pum21bka7q4q1.apps.googleusercontent.com"
+#   AUTH_GOOGLE_SECRET: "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"
+#   NEXT_PUBLIC_API_URL_PUBLIC: "https://xomcafe.io.vn/pu-gateway"
+#   NEXT_PUBLIC_API_URL_PRIVATE: "https://xomcafe.io.vn/in-gateway"
+#   AUTH_TRUST_HOST: "true"
+#   NODE_ENV: "production"
+#   AUTH_URL: "https://xomcafe.io.vn/"
+#   NEXT_PUBLIC_BASE_URL: "https://xomcafe.io.vn"
+
+
+
+# ðŸ“ k8s-manifests.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: seq
+  template:
+    metadata:
+      labels:
+        app: seq
+    spec:
+      containers:
+        - name: seq
+          image: datalust/seq
+          ports:
+            - containerPort: 80
+          env:
+            - name: ACCEPT_EULA
+              value: "Y"
+          volumeMounts:
+            - name: seq-storage
+              mountPath: /data
+      volumes:
+        - name: seq-storage
+          persistentVolumeClaim:
+            claimName: seq-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seq
+spec:
+  selector:
+    app: seq
+  ports:
+    - protocol: TCP
+      port: 5341
+      targetPort: 80
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: seq-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# auth-service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: cudhuy/authservice:latest
+          ports:
+            - containerPort: 11114
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  selector:
+    app: auth-service
+  ports:
+    - protocol: TCP
+      port: 11114
+      targetPort: 11114
+---
+# user-management-service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-management-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-management-service
+  template:
+    metadata:
+      labels:
+        app: user-management-service
+    spec:
+      containers:
+        - name: user-management-service
+          image: cudhuy/usermanagementservice:latest
+          ports:
+            - containerPort: 11113
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-management-service
+spec:
+  selector:
+    app: user-management-service
+  ports:
+    - protocol: TCP
+      port: 11113
+      targetPort: 11113
+---
+# internal-api-gateway
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-api-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: internal-api-gateway
+  template:
+    metadata:
+      labels:
+        app: internal-api-gateway
+    spec:
+      containers:
+        - name: internal-api-gateway
+          image: cudhuy/internalapigatewayservice:latest
+          ports:
+            - containerPort: 11115
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: internal-api-gateway
+spec:
+  selector:
+    app: internal-api-gateway
+  ports:
+    - protocol: TCP
+      port: 11115
+      targetPort: 11115
+---
+# public-api-gateway
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-api-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: public-api-gateway
+  template:
+    metadata:
+      labels:
+        app: public-api-gateway
+    spec:
+      containers:
+        - name: public-api-gateway
+          image: cudhuy/publicapigateway:latest
+          ports:
+            - containerPort: 11116
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: public-api-gateway
+spec:
+  selector:
+    app: public-api-gateway
+  ports:
+    - protocol: TCP
+      port: 11116
+      targetPort: 11116
+---
+# product-service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: product-service
+  template:
+    metadata:
+      labels:
+        app: product-service
+    spec:
+      containers:
+        - name: product-service
+          image: cudhuy/productservice:latest
+          ports:
+            - containerPort: 11117
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-service
+spec:
+  selector:
+    app: product-service
+  ports:
+    - protocol: TCP
+      port: 11117
+      targetPort: 11117
+---
+# order-service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      containers:
+        - name: order-service
+          image: cudhuy/orderservice:latest
+          ports:
+            - containerPort: 11118
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+spec:
+  selector:
+    app: order-service
+  ports:
+    - protocol: TCP
+      port: 11118
+      targetPort: 11118
+---
+# branch-service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: branch-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: branch-service
+  template:
+    metadata:
+      labels:
+        app: branch-service
+    spec:
+      containers:
+        - name: branch-service
+          image: cudhuy/branchservice:latest
+          ports:
+            - containerPort: 11119
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: branch-service
+spec:
+  selector:
+    app: branch-service
+  ports:
+    - protocol: TCP
+      port: 11119
+      targetPort: 11119
+---
+# webcoffe (frontend)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webcoffe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webcoffe
+  template:
+    metadata:
+      labels:
+        app: webcoffe
+    spec:
+      containers:
+        - name: webcoffe
+          image: cudhuy/webcoffe:latest
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: frontend-env
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: webcoffe
+spec:
+  selector:
+    app: webcoffe
+  ports:
+    - protocol: TCP
+      port: 11120
+      targetPort: 80
+  type: LoadBalancer
+
+
+# --- [AutoScaling - HorizontalPodAutoscaler] ---
+# auth-service HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: auth-service-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: auth-service
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+# user-management-service HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: user-management-service-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: user-management-service
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+# product-service HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: product-service-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: product-service
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+# order-service HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: order-service-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: order-service
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+# branch-service HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: branch-service-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: branch-service
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+# internal-api-gateway HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: internal-api-gateway-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: internal-api-gateway
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+# public-api-gateway HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: public-api-gateway-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: public-api-gateway
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+# webcoffe HPA
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: webcoffe-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: webcoffe
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

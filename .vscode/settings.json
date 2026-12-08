@@ -1,0 +1,8 @@
+{
+  "css.lint.unknownAtRules": "ignore",
+  "scss.lint.unknownAtRules": "ignore",
+  "tailwindCSS.classFunctions": ["cn", "clsx", "cva"],
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
+}
